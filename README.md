@@ -19,7 +19,7 @@ I’ve been journaling in Microsoft Word since 2024, and over time I wanted some
 ## Preview
 | Library Bookshelf | Open Book Spread |
 | :---: | :---: |
-| ![Bookshelf](assets/screenshots/bookshelf-home.png) | ![Open Book](assets/screenshots/open-book.png) |
+| ![Bookshelf](assets/screenshots/bookshelf-home.png) | ![Open Book](assets/screenshots/book-open.png) |
 
 ## Key Features
 - **Local-First & Private:** All entries stay on your machine (`localStorage`) protected by a SHA-256 PIN lock—zero cloud dependencies.
