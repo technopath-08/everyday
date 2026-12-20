@@ -14,7 +14,7 @@
 ---
 
 ## Why I Built Everyday
-I’ve been journaling in Microsoft Word since 2024, and over time I wanted something that actually felt like opening a private desk diary; no cloud accounts, no clutter, and no flat documents. So I built **Everyday** as a standalone Windows desktop app to bring my yearly diaries and personal books into one distraction-free place.
+I’ve been journaling in Microsoft Word since 2024, and over time I wanted something that actually felt like opening a private desk diary; no cloud accounts, no clutter, and no flat documents. So I built **Everyday**, with development assistance from Gemini, as a standalone Windows desktop app to bring my yearly diaries and personal books into one distraction-free place.
 
 ## Preview
 <table align="center">
