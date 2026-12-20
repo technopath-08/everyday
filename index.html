@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everyday</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Kalam:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="cabinet-wood">
+  <!-- Shared App Logo Symbol -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="everyday-quill-logo" viewBox="0 0 36 32" fill="none">
+        <path d="M29 3C21 5 14 13 11 23L9 26" stroke="#E5C585" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M29 3C28 11 22 18 13 21C14 14 19 7 29 3Z" fill="#D8B36C" fill-opacity="0.85"/>
+        <path d="M4 28H23" stroke="#C9A25B" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="storage-toast" id="storageToast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ======================================================================
+       PASSCODE LOCK MODAL
+       ====================================================================== -->
+  <div class="lock-overlay" id="lockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
+    <div class="lock-card">
+      <div class="lock-brand">
+        <span class="app-logo app-logo--lock" aria-hidden="true">
+          <svg class="quill-ink-icon" viewBox="0 0 36 32" fill="none"><use href="#everyday-quill-logo"/></svg>
+        </span>
+        <span class="lock-brand-word">Everyday</span>
+      </div>
+      <p class="cabinet-kicker">PASSCODE LOCK</p>
+      <h2 class="cabinet-modal-heading" id="lockTitle">Unlock Everyday</h2>
+      <p class="lock-copy" id="lockSubtitle">Enter your passcode to open your diaries and manuscripts.</p>
+      <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+        <div class="pin-input-wrap">
+          <input
+            type="password"
+            id="pinInput"
+            class="pin-input"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="&bull;&bull;&bull;&bull;"
+            aria-label="Passcode"
+          />
+          <button
+            type="button"
+            class="pin-eye-btn"
+            id="pinToggleBtn"
+            aria-label="Show passcode"
+            aria-pressed="false"
+          >
+            <svg class="pin-eye-icon pin-eye-icon--show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="pin-eye-icon pin-eye-icon--hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a17.2 17.2 0 0 1-3.2 4.1"/>
+              <path d="M6.6 6.6A16.8 16.8 0 0 0 2 12s3.6 6.5 10 6.5a9.7 9.7 0 0 0 5.4-1.6"/>
+              <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+              <path d="M3 3l18 18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="lock-actions">
+          <button type="button" class="brass-btn" id="lockCancelBtn" hidden>Cancel</button>
+          <button type="submit" class="brass-btn brass-btn--primary" id="lockSubmitBtn">Unlock</button>
+        </div>
+      </form>
+      <p class="lock-error" id="lockError" role="alert" hidden>Incorrect passcode. Try again.</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PEN & PAPER MODAL (Writing Controls Only — Shared Across Views)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="penDrawer" role="dialog" aria-modal="true" aria-labelledby="penModalHeading" hidden>
+    <div class="modal-panel pen-modal-panel">
+      <div class="modal-top">
+        <div>
+          <p class="cabinet-kicker">WRITING STUDIO</p>
+          <h2 class="cabinet-modal-heading" id="penModalHeading">Pen &amp; Paper</h2>
+        </div>
+        <button type="button" class="modal-x" id="btnClosePenModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="pen-grid">
+        <div class="pen-field">
+          <span class="pen-label">Handwriting &amp; Editorial Type</span>
+          <div class="book-select" id="fontSelect"></div>
+        </div>
+        <div class="pen-field">
+          <span class="pen-label">Ink Swatch</span>
+          <div class="ink-swatches" id="inkSwatches">
+            <button type="button" class="ink-swatch is-active" data-ink="#241D1A" style="--ink:#241D1A" aria-label="Charcoal ink"></button>
+            <button type="button" class="ink-swatch" data-ink="#1E3A8A" style="--ink:#1E3A8A" aria-label="Royal blue ink"></button>
+            <button type="button" class="ink-swatch" data-ink="#881337" style="--ink:#881337" aria-label="Burgundy ink"></button>
+            <button type="button" class="ink-swatch" data-ink="#14532D" style="--ink:#14532D" aria-label="Forest green ink"></button>
+            <button type="button" class="ink-swatch" data-ink="#78350F" style="--ink:#78350F" aria-label="Sepia brown ink"></button>
+          </div>
+        </div>
+        <div class="pen-field">
+          <label for="fontSizeSlider">Type Size: <strong id="fontSizeReadout">21px</strong></label>
+          <input type="range" id="fontSizeSlider" min="16" max="30" value="21" />
+        </div>
+        <div class="pen-field">
+          <label for="brushSlider">Brush Stroke: <strong id="brushReadout">2px</strong></label>
+          <input type="range" id="brushSlider" min="1" max="12" value="2" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       VAULT & LIBRARY ACTIONS MODAL (Library View Only)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="vaultModal" role="dialog" aria-modal="true" aria-labelledby="vaultModalHeading" hidden>
+    <div class="modal-panel vault-modal-panel">
+      <div class="modal-top">
+        <div>
+          <p class="cabinet-kicker">EVERYDAY</p>
+          <h2 class="cabinet-modal-heading" id="vaultModalHeading">Backup &amp; Publishing</h2>
+        </div>
+        <button type="button" class="modal-x" id="btnCloseVaultModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="vault-sections">
+        <div class="vault-section">
+          <p class="vault-section-label">Security</p>
+          <div class="drawer-group">
+            <button type="button" class="brass-btn" id="btnConfigurePin">Set / Change PIN</button>
+            <button type="button" class="brass-btn" id="btnRemovePin" hidden>Remove PIN</button>
+          </div>
+        </div>
+
+        <div class="vault-section">
+          <p class="vault-section-label">Backup</p>
+          <div class="drawer-group">
+            <button type="button" class="brass-btn" id="btnExportVaultJson">Export Backup (.json)</button>
+            <button type="button" class="brass-btn" id="btnImportVaultJson">Import Backup (.json)</button>
+            <input type="file" id="vaultImportInput" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="vault-section">
+          <p class="vault-section-label">Publishing</p>
+          <div class="drawer-group">
+            <button type="button" class="brass-btn" id="btnExportPdf">Export PDF</button>
+            <button type="button" class="brass-btn" id="btnExportWord">Export Word (.doc)</button>
+            <button type="button" class="brass-btn" id="btnExportMarkdown">Export Markdown (.md)</button>
+          </div>
+        </div>
+
+        <details class="vault-section vault-advanced" id="vaultAdvancedDetails">
+          <summary class="vault-advanced-summary">Advanced</summary>
+          <div class="vault-advanced-body">
+            <div class="drawer-group">
+              <button type="button" class="brass-btn brass-btn--subtle-caution" id="btnDeleteVolume">Delete Volume</button>
+            </div>
+
+            <div class="vault-delete-panel" id="vaultDeletePanel" hidden>
+              <p class="vault-section-label">Delete a Volume</p>
+              <form class="binder-form" id="deleteVolumeForm" novalidate autocomplete="off">
+                <div class="binder-field">
+                  <span class="pen-label">Target Volume</span>
+                  <div class="book-select" id="deleteVolumeSelect"></div>
+                </div>
+                <div class="binder-field" id="vaultDeletePinGroup" hidden>
+                  <label for="deleteVolumePinInput">Enter PIN to confirm deletion</label>
+                  <input
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    id="deleteVolumePinInput"
+                    class="parchment-input"
+                    placeholder="••••"
+                    autocomplete="off"
+                  />
+                </div>
+                <p class="vault-delete-copy" id="vaultDeleteConfirmCopy" hidden>
+                  This will permanently delete the selected volume and all of its pages.
+                </p>
+                <p class="binder-error" id="deleteVolumeError" role="alert" hidden></p>
+                <div class="binder-footer">
+                  <button type="button" class="brass-btn" id="btnCancelDeleteVolume">Cancel</button>
+                  <button type="submit" class="brass-btn brass-btn--danger" id="btnConfirmDeleteVolume">Confirm Delete</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MAIN WALNUT BOOKCASE LANDING PAGE
+       ====================================================================== -->
+  <div class="cabinet-frame" id="libraryView">
+    <!-- Top Header Crown with Brass Library Lamp -->
+    <header class="cabinet-crown">
+      <div class="crown-brand">
+        <span class="script-logo">Everyday</span>
+        <span class="app-logo app-logo--crown" aria-hidden="true">
+          <svg class="quill-ink-icon" viewBox="0 0 36 32" fill="none">
+            <use href="#everyday-quill-logo"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- Warm Overhead Brass Picture Lamp -->
+      <div class="library-lamp-wrap" aria-hidden="true">
+        <div class="library-lamp-bar">
+          <div class="library-lamp-bulb"></div>
+        </div>
+        <div class="library-lamp-glow"></div>
+      </div>
+
+      <!-- Top-Right Discrete Utility Controls -->
+      <div class="crown-right">
+        <div class="subtle-tools">
+          <button type="button" class="micro-tool-btn" id="btnOpenBookbinder">+ Bind</button>
+          <button type="button" class="micro-tool-btn" id="btnTogglePenDrawer" aria-expanded="false">Pen</button>
+          <button type="button" class="micro-tool-btn" id="btnOpenVault">Settings</button>
+          <button type="button" class="micro-tool-btn" id="btnLockToggle">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Cabinet Body: Left Recessed Bookcase + Right Activity Panel -->
+    <div class="cabinet-body">
+      <!-- LEFT RECESSED WOODEN BOOKCASE -->
+      <main class="recessed-bookcase" aria-label="Everyday shelves">
+        <!-- UPPER COMPARTMENT: DEAR DIARIES -->
+        <section class="shelf-compartment" aria-labelledby="dearDiariesTitle">
+          <div class="shelf-header-centered">
+            <h2 class="shelf-heading" id="dearDiariesTitle">Dear Diaries</h2>
+            <div class="filigree-divider" aria-hidden="true">
+              <span class="filigree-line"></span>
+              <span class="filigree-ornament">&#10087; &#10022; &#10087;</span>
+              <span class="filigree-line"></span>
+            </div>
+          </div>
+
+          <div class="shelf-stage">
+            <div class="books-track" id="dearDiariesShelf"></div>
+          </div>
+          <div class="wooden-plank" aria-hidden="true"></div>
+        </section>
+
+        <!-- LOWER COMPARTMENT: VELLUM & INK -->
+        <section class="shelf-compartment" aria-labelledby="vellumInkTitle">
+          <div class="shelf-header-centered">
+            <h2 class="shelf-heading" id="vellumInkTitle">Vellum &amp; Ink</h2>
+            <div class="filigree-divider" aria-hidden="true">
+              <span class="filigree-line"></span>
+              <span class="filigree-ornament">&#10087; &#10022; &#10087;</span>
+              <span class="filigree-line"></span>
+            </div>
+          </div>
+
+          <div class="shelf-stage">
+            <div class="books-track books-track--vellum" id="vellumShelfTrack">
+              <div class="vellum-zone vellum-zone--private" id="privateShelfRow" aria-label="Private Shelf"></div>
+              <div class="vellum-zone vellum-zone--public" id="publicPressRow" aria-label="Public Press"></div>
+            </div>
+          </div>
+          <div class="wooden-plank" aria-hidden="true"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT RECESSED PANEL: CONTINUE WRITING + RECENT MUSINGS -->
+      <aside class="activity-sidebar" aria-label="Continue Writing and Recent Musings">
+        <div class="hero-slot-section">
+          <h2 class="sidebar-title">Continue Writing</h2>
+
+          <div class="hero-pocket" id="resumeHeroSlot"></div>
+        </div>
+
+        <div class="musings-section">
+          <h2 class="musings-title">Recent Musings</h2>
+          <div class="musings-cards" id="recentMusingsList"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       OPEN BOOK WORKSPACE (Opens via Hero Shelf Open button)
+       ====================================================================== -->
+  <section class="book-workspace" id="bookView" aria-label="Open book spread" hidden>
+    <header class="book-top-strip">
+      <div class="book-top-left">
+        <button type="button" class="brass-btn" id="btnBackToLibrary">Home</button>
+        <button type="button" class="brass-btn" id="btnGoFrontMatter">Menu</button>
+        <span class="active-book-badge" id="activeBookBadge">2027</span>
+        <span class="spread-status" id="spreadStatusText">Front Matter &middot; i–ii</span>
+      </div>
+      <div class="book-top-nav">
+        <button type="button" class="brass-btn spread-nav-btn" id="btnPrevSpread" aria-label="Previous spread">&lsaquo;</button>
+        <button type="button" class="brass-btn spread-nav-btn" id="btnNextSpread" aria-label="Next spread">&rsaquo;</button>
+      </div>
+      <div class="book-top-right">
+        <button type="button" class="brass-btn" id="btnNewPage" hidden>+ Add Page</button>
+        <button type="button" class="brass-btn" id="btnBookPenToggle" aria-expanded="false">Pen &amp; Paper</button>
+        <button type="button" class="brass-btn" id="btnFocusToggle">Focus</button>
+      </div>
+    </header>
+
+    <button type="button" class="focus-exit-btn" id="btnExitFocus">Exit Focus</button>
+
+    <div class="hardcover-frame">
+      <div class="spread-grid">
+        <section class="leaf leaf--left" id="leftLeaf" aria-label="Left page"></section>
+        <div class="spine-gutter" aria-hidden="true"></div>
+        <section class="leaf leaf--right" id="rightLeaf" aria-label="Right page"></section>
+        <div class="flip-overlay" id="flipOverlay" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <input type="file" id="pagePhotoInput" accept="image/*" multiple hidden />
+
+  <!-- ======================================================================
+       BOOKBINDER MODAL (+ Bind New Volume)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="bookbinderModal" role="dialog" aria-modal="true" aria-labelledby="binderHeading" hidden>
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <p class="cabinet-kicker">BOOKBINDER STUDIO</p>
+          <h2 class="cabinet-modal-heading" id="binderHeading">Bind a New Volume</h2>
+        </div>
+        <button type="button" class="modal-x" id="btnCloseBinder" aria-label="Close">&times;</button>
+      </div>
+
+      <form class="binder-form" id="binderForm" novalidate autocomplete="off">
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <span class="pen-label">Shelf &amp; Purpose</span>
+            <div class="book-select" id="binderSection"></div>
+          </div>
+          <div class="binder-field">
+            <label for="binderTitle">Book Title or Year</label>
+            <input type="text" id="binderTitle" class="parchment-input" placeholder="e.g., 2028 or Meditations" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="binder-field">
+          <label for="binderSubtitle">Subtitle or Dedication</label>
+          <input type="text" id="binderSubtitle" class="parchment-input" placeholder="Shown on Front Matter Page i..." />
+        </div>
+
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <span class="pen-label">Paper Stock</span>
+            <div class="book-select" id="binderPaper"></div>
+          </div>
+          <div class="binder-field">
+            <span class="pen-label">Page Ruling</span>
+            <div class="book-select" id="binderRuling"></div>
+          </div>
+        </div>
+
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <label for="binderRuleColor">Ruling Line Color</label>
+            <input type="color" id="binderRuleColor" value="#DDD2BC" />
+          </div>
+          <div class="binder-field">
+            <label for="binderCover">Cover Image (Optional)</label>
+            <input type="file" id="binderCover" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <span class="pen-label">Shelf Size</span>
+            <div class="book-select" id="binderShelfSize"></div>
+          </div>
+          <div class="binder-field">
+            <span class="pen-label">Cover Color</span>
+            <div class="cover-color-swatches" id="binderCoverColors"></div>
+          </div>
+        </div>
+
+        <div class="cover-studio-block">
+          <div class="cover-crop-stage" id="binderCoverPreview"></div>
+          <div class="cover-crop-controls">
+            <div class="cover-zoom-field">
+              <label for="binderCoverZoom">Zoom: <strong id="binderCoverZoomReadout">1.00x</strong></label>
+              <input type="range" id="binderCoverZoom" min="1" max="2.5" step="0.05" value="1" />
+            </div>
+            <button type="button" class="brass-btn cover-mini-btn" id="btnBinderResetCrop">Reset Crop</button>
+            <button type="button" class="brass-btn cover-mini-btn" id="btnBinderRemoveCover" hidden>Remove Image</button>
+          </div>
+        </div>
+
+        <p class="binder-error" id="binderError" role="alert" hidden></p>
+
+        <div class="binder-footer">
+          <button type="button" class="brass-btn" id="btnCancelBinder">Cancel</button>
+          <button type="submit" class="brass-btn brass-btn--primary">Bind &amp; Open</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       EDIT VOLUME COVER MODAL (Books & Diaries)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="coverEditorModal" role="dialog" aria-modal="true" aria-labelledby="coverEditorHeading" hidden>
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <p class="cabinet-kicker">COVER &amp; DETAILS</p>
+          <h2 class="cabinet-modal-heading" id="coverEditorHeading">Edit Book Cover</h2>
+        </div>
+        <button type="button" class="modal-x" id="btnCloseCoverModal" aria-label="Close">&times;</button>
+      </div>
+
+      <form class="binder-form" id="coverEditorForm" novalidate autocomplete="off">
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <label for="coverEditTitle">Title</label>
+            <input type="text" id="coverEditTitle" class="parchment-input" placeholder="Book title or year..." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="binder-field">
+            <label for="coverEditSubtitle">Subtitle / Dedication</label>
+            <input type="text" id="coverEditSubtitle" class="parchment-input" placeholder="Optional subtitle..." autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="cover-studio-block">
+          <div class="cover-crop-stage cover-crop-stage--lg" id="coverEditPreview"></div>
+          <div class="cover-crop-controls">
+            <div class="cover-zoom-field">
+              <label for="coverEditZoom">Zoom: <strong id="coverEditZoomReadout">1.00x</strong></label>
+              <input type="range" id="coverEditZoom" min="1" max="2.5" step="0.05" value="1" />
+            </div>
+            <button type="button" class="brass-btn cover-mini-btn" id="btnResetCoverCrop">Reset Crop</button>
+          </div>
+        </div>
+
+        <div class="binder-row-2">
+          <div class="binder-field">
+            <label for="coverEditFile">Upload / Replace Image</label>
+            <input type="file" id="coverEditFile" accept="image/*" />
+          </div>
+          <div class="binder-field cover-remove-col">
+            <span class="pen-label">Current Image</span>
+            <button type="button" class="brass-btn" id="btnRemoveCoverImage">Remove Image</button>
+          </div>
+        </div>
+
+        <div class="binder-field">
+          <span class="pen-label">Cover Color</span>
+          <div class="cover-color-swatches" id="coverEditColors"></div>
+        </div>
+
+        <p class="binder-error" id="coverEditError" role="alert" hidden></p>
+
+        <div class="binder-footer">
+          <button type="button" class="brass-btn" id="btnCancelCoverModal">Cancel</button>
+          <button type="submit" class="brass-btn brass-btn--primary" id="btnSaveCoverModal">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PHOTO LIGHTBOX MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="photoLightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxHeading" hidden>
+    <div class="modal-panel lightbox-modal-panel">
+      <div class="modal-top">
+        <div>
+          <p class="cabinet-kicker">ATTACHED PHOTOGRAPH</p>
+          <h2 class="cabinet-modal-heading" id="lightboxHeading">Memory Snapshot</h2>
+        </div>
+        <button type="button" class="modal-x" id="btnCloseLightbox" aria-label="Close">&times;</button>
+      </div>
+      <figure class="lightbox-figure">
+        <img id="lightboxImage" src="" alt="" />
+        <figcaption class="lightbox-caption" id="lightboxCaption"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
