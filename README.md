@@ -24,16 +24,16 @@ I’ve been journaling in Microsoft Word since 2024, and over time I wanted some
   </tr>
   <tr>
     <td align="center">
-      <img src="assets/screenshots/bookshelf-home.png" alt="Library Bookshelf" width="420" />
+      <img src="assets/screenshots/bookshelf-home.png" alt="Library Bookshelf" width="480" />
     </td>
     <td align="center">
-      <img src="assets/screenshots/book-open.png" alt="Open Book Spread" width="420" />
+      <img src="assets/screenshots/book-open.png" alt="Open Book Spread" width="480" />
     </td>
   </tr>
 </table>
 
 ## Key Features
-- **Local-First & Private:** All entries stay on your machine (`localStorage`) protected by a SHA-256 PIN lock—zero cloud dependencies.
+- **Local-First & Private:** All entries stay on your machine (`localStorage`) protected by a SHA-256 PIN lock; zero cloud dependencies.
 - **Dual-Page Facing Spreads:** Realistic book layout with a clean 19-line writing area, custom paper stock, ink swatches, and ruling styles.
 - **Yearly Diaries & Books:** Organize volumes under *Dear Diaries* and *Vellum & Ink* with custom covers and spine titles.
 - **Per-Volume Keyword Search:** Fast search scoped directly inside each book or diary.
